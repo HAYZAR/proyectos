@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyectos Feria Institucional de Ingeniería</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green: #3A7D44; --green-l: #EAF3DE; --green-t: #27500A;
+  --red: #C0392B;   --red-l:   #FAECE7; --red-t:   #7B241C;
+  --blue: #1A5276;  --blue-l:  #E6F1FB; --blue-t:  #0C447C;
+  --amber: #7D6608; --amber-l: #FAEEDA; --amber-t: #633806;
+  --bg: #F2F2EE; --surface: #fff; --border: #E5E5E0;
+  --text: #1A1A18; --muted: #666662;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+.page { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+
+/* HEADER */
+header { text-align: center; padding: 2.8rem 0 2.2rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+header h1 { font-size: 1.9rem; font-weight: 600; margin-bottom: .4rem; }
+header .sub { color: var(--muted); font-size: .93rem; margin-bottom: 1rem; }
+.meta { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
+.meta span { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 3px 12px; font-size: .78rem; color: var(--muted); }
+
+/* FILTROS */
+.filters { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.4rem; align-items: center; }
+.filter-label { font-size: .78rem; color: var(--muted); margin-right: .2rem; }
+.f-btn { padding: 6px 15px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface); font-size: .82rem; cursor: pointer; color: var(--muted); font-family: inherit; transition: all .15s; }
+.f-btn:hover { border-color: #bbb; color: var(--text); }
+.f-btn.on { font-weight: 500; }
+.f-btn[data-f="todos"].on  { background: var(--text); border-color: var(--text); color: #fff; }
+.f-btn[data-f="ambiental"].on  { background: var(--green-l); border-color: var(--green); color: var(--green-t); }
+.f-btn[data-f="biomedica"].on  { background: var(--red-l);   border-color: var(--red);   color: var(--red-t); }
+.f-btn[data-f="informatica"].on{ background: var(--blue-l);  border-color: var(--blue);  color: var(--blue-t); }
+.f-btn[data-f="industrial"].on { background: var(--amber-l); border-color: var(--amber); color: var(--amber-t); }
+
+/* GRID */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+/* CARD */
+.card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: box-shadow .15s, transform .12s; }
+.card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.07); transform: translateY(-1px); }
+.card.hidden { display: none; }
+.card-top { padding: 1.2rem 1.3rem 1rem; flex: 1; }
+.badge { display: inline-block; font-size: .68rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: .6rem; }
+.card-top h2 { font-size: .97rem; font-weight: 600; line-height: 1.35; margin-bottom: .5rem; }
+.card-top p  { font-size: .82rem; color: var(--muted); line-height: 1.65; }
+.card-footer { padding: .7rem 1.3rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.cost { font-size: .78rem; color: var(--muted); }
+.expand-btn { font-size: .78rem; color: var(--muted); font-family: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+
+/* COLOR VARIANTS */
+.card[data-c="ambiental"]  .card-top { background: var(--green-l); }
+.card[data-c="ambiental"]  .badge    { background: var(--green); color: #fff; }
+.card[data-c="biomedica"]  .card-top { background: var(--red-l); }
+.card[data-c="biomedica"]  .badge    { background: var(--red); color: #fff; }
+.card[data-c="informatica"].card-top { background: var(--blue-l); }
+.card[data-c="informatica"].badge    { background: var(--blue); color: #fff; }
+.card[data-c="industrial"] .card-top { background: var(--amber-l); }
+.card[data-c="industrial"] .badge    { background: var(--amber); color: #fff; }
+
+/* MODAL */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:100; align-items:center; justify-content:center; padding:1rem; }
+.overlay.open { display:flex; }
+.modal { background:var(--surface); border-radius:14px; width:100%; max-width:680px; max-height:90vh; overflow-y:auto; }
+.modal-head { padding:1.4rem 1.5rem 1rem; position:sticky; top:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; z-index:1; }
+.modal-head h3 { font-size:1.05rem; font-weight:600; line-height:1.3; }
+.close-btn { background:none; border:none; cursor:pointer; font-size:1.3rem; color:var(--muted); flex-shrink:0; padding:0; line-height:1; }
+.modal-body { padding:0 1.5rem 1.5rem; }
+.msec { margin-top:1.2rem; }
+.msec-title { font-size:.68rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#aaa; margin-bottom:.7rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.35rem; }
+.chip { font-size:.78rem; padding:3px 10px; border-radius:6px; background:#F4F4F0; color:var(--muted); border:1px solid var(--border); }
+.weeks { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+@media(max-width:480px){ .weeks{ grid-template-columns:1fr; } }
+.wk { background:#F9F9F7; border-radius:8px; padding:.85rem; }
+.wk-label { font-size:.66rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#bbb; margin-bottom:.45rem; }
+.wk ul { list-style:none; }
+.wk li { font-size:.82rem; color:var(--muted); padding:2px 0 2px 12px; position:relative; line-height:1.5; }
+.wk li::before { content:"·"; position:absolute; left:0; }
+.dlv { display:flex; gap:.7rem; align-items:flex-start; padding:.45rem 0; border-top:1px solid var(--border); }
+.dlv:first-child { border-top:none; padding-top:0; }
+.dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.dlv-text { font-size:.84rem; color:var(--muted); line-height:1.55; }
+.dlv-text strong { color:var(--text); font-weight:500; }
+
+footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border); font-size:.78rem; color:#bbb; text-align:center; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Propuestas de Proyectos</h1>
+  <div class="sub">Feria Institucional de Ingeniería — Elección libre entre carreras</div>
+  <div class="meta">
+    <span>20 estudiantes</span><span>Equipos de 2–3 personas</span><span>4 semanas</span>
+    <span>Presupuesto &lt; $500.000 COP</span><span>ESP32 + Python + Google Sheets</span>
+  </div>
+</header>
+
+<div class="filters">
+  <span class="filter-label">Filtrar:</span>
+  <button class="f-btn on" data-f="todos" onclick="filter('todos')">Todos (12)</button>
+  <button class="f-btn" data-f="ambiental"   onclick="filter('ambiental')">Ambiental</button>
+  <button class="f-btn" data-f="biomedica"   onclick="filter('biomedica')">Biomédica</button>
+  <button class="f-btn" data-f="informatica" onclick="filter('informatica')">Informática</button>
+  <button class="f-btn" data-f="industrial"  onclick="filter('industrial')">Industrial</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>12 proyectos · todos los proyectos usan ESP32 disponible en laboratorio · elección libre entre carreras</footer>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="m-title"></h3>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+const proyectos = [
+  { c:"ambiental", titulo:"Microestación de diagnóstico ambiental del campus",
+    desc:"Medir temperatura, humedad, luz y ruido en distintos puntos del campus para detectar zonas de estrés térmico y contaminación acústica. Los datos se grafican en Google Sheets y se produce un informe comparativo.",
+    chips:["ESP32 (disponible)","DHT22 ~$8.000","LDR ~$1.500","Micrófono analógico ~$6.000","Google Sheets (gratis)"], costo:"~$280.000 COP",
+    semanas:["Montaje de sensores. Verificar lecturas en Arduino IDE. Definir 3 puntos de medición en el campus.","Conectar ESP32 a WiFi. Enviar datos a Google Sheets vía script. Primera toma (30 min/punto).","Tomas en horarios distintos. Graficar series temporales. Identificar zona más crítica.","Redactar informe. Armar poster. Demo en vivo: medición en tiempo real."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + sensores midiendo en vivo durante la exposición"},{l:"Dashboard",v:"Google Sheets con gráficas comparativas por zona y horario"},{l:"Informe",v:"Diagnóstico con recomendaciones concretas sobre el campus"}] },
+
+  { c:"ambiental", titulo:"Monitor de calidad del agua con sensores de bajo costo",
+    desc:"Evaluar el estado de muestras de agua usando sensores de turbidez y temperatura. El sistema clasifica las muestras y compara distintas fuentes (grifo, lluvia, estanque) en un dashboard.",
+    chips:["ESP32 (disponible)","Sensor turbidez ~$12.000","DHT22","Recipientes para muestras"], costo:"~$220.000 COP",
+    semanas:["Montar sensor de turbidez y DHT22. Calibrar con agua limpia y agua turbia de referencia.","Recolectar muestras de 3 fuentes. Registrar lecturas con timestamp en Google Sheets.","Definir umbrales de clasificación. Implementar indicador LED. Comparar resultados.","Elaborar informe comparativo. Preparar poster. Demo con muestras en vivo."],
+    entregables:[{l:"Prototipo físico",v:"Clasificación automática por LED según nivel de turbidez"},{l:"Dashboard",v:"Google Sheets con comparativa de fuentes y clasificaciones"},{l:"Informe",v:"Análisis crítico de limitaciones del método y variables adicionales necesarias"}] },
+
+  { c:"ambiental", titulo:"Mapa de contaminación sonora del campus",
+    desc:"Medir niveles de ruido en distintos puntos y horarios para construir un mapa acústico. Se identifican las zonas que superan los límites recomendados por la OMS (55 dB en espacios educativos).",
+    chips:["ESP32 (disponible)","Micrófono analógico ~$5.000","Protoboard y cables"], costo:"~$160.000 COP",
+    semanas:["Montar micrófono. Convertir lectura analógica a dB con calibración de referencia.","Planificar puntos: mínimo 6 zonas × 2 horarios. Registrar con coordenadas.","Graficar mapa de calor con matplotlib o Sheets. Identificar zonas críticas y fuentes.","Redactar informe vs normativa OMS. Armar poster con mapa. Demo en feria."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + micrófono midiendo niveles en tiempo real"},{l:"Mapa acústico",v:"Mapa de calor del campus con niveles promedio por zona y horario"},{l:"Informe",v:"Comparación con límite OMS y recomendaciones de mitigación"}] },
+
+  { c:"biomedica", titulo:"Detector de estrés fisiológico por conductancia de la piel (GSR)",
+    desc:"Medir la respuesta galvánica de la piel para detectar y clasificar niveles de estrés. El sistema muestra la señal en tiempo real y emite una alerta cuando supera umbrales definidos experimentalmente.",
+    chips:["ESP32 (disponible)","Módulo GSR ~$25.000","LED RGB ~$2.000","Buzzer ~$3.000","Electrodos dedal ~$8.000"], costo:"~$320.000 COP",
+    semanas:["Montar GSR en ESP32. Leer valores en reposo. Identificar rango de variación por persona.","Diseñar protocolo de prueba. Capturar series por estado. Definir umbrales.","Implementar semáforo LED. Graficar señal con Python. Pruebas con 5+ sujetos.","Calcular sensibilidad. Preparar poster con base fisiológica. Demo con voluntarios."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + GSR + semáforo LED clasificando estados en vivo"},{l:"Gráfica",v:"Señal GSR comparada en 3 estados: reposo, atención y estrés"},{l:"Análisis",v:"Tabla de umbrales con justificación fisiológica y variabilidad entre sujetos"}] },
+
+  { c:"biomedica", titulo:"Monitor de frecuencia cardíaca con visualización PPG",
+    desc:"Medir frecuencia cardíaca con el sensor MAX30102 (fotopletismografía). El sistema calcula BPM en tiempo real, visualiza la señal cruda y filtrada, y registra variaciones ante distintas condiciones.",
+    chips:["ESP32 (disponible)","MAX30102 ~$18.000","Pantalla OLED 0.96\" ~$12.000","Protoboard"], costo:"~$280.000 COP",
+    semanas:["Montar MAX30102 por I2C. Verificar señal raw. Mostrar BPM en pantalla OLED.","Capturar señal en: reposo, post-ejercicio, apnea breve. Registrar en CSV.","Implementar filtro de media móvil en Python. Comparar señal cruda vs filtrada.","Calcular BPM promedio por condición. Comparar entre sujetos. Demo con gráfica."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + MAX30102 + OLED mostrando BPM y señal en tiempo real"},{l:"Gráfica",v:"Señal PPG cruda vs filtrada para 3 condiciones fisiológicas"},{l:"Análisis",v:"Comparación de BPM por condición y calidad de la señal"}] },
+
+  { c:"biomedica", titulo:"Detector de postura y alerta de ergonomía",
+    desc:"Usar un MPU6050 colocado en la espalda para detectar mala postura en tiempo real. El sistema emite alerta cuando el ángulo supera un umbral configurable y registra el tiempo en mala postura.",
+    chips:["ESP32 (disponible)","MPU6050 ~$12.000","Buzzer ~$3.000","Velcro o banda para fijar"], costo:"~$200.000 COP",
+    semanas:["Montar MPU6050. Leer ángulo pitch/roll. Verificar estabilidad de lectura.","Definir umbral postura correcta/incorrecta. Implementar alerta por buzzer.","Registrar tiempo acumulado en mala postura. Enviar datos a Google Sheets.","Pruebas con 5+ sujetos. Demo en feria: sensor en vivo con visualización."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + MPU6050 detectando postura y emitiendo alerta en tiempo real"},{l:"Dashboard",v:"Registro de tiempo en mala postura por sesión y por sujeto"},{l:"Informe",v:"Análisis de incidencia y propuesta de protocolo en contexto laboral"}] },
+
+  { c:"informatica", titulo:"Reconocimiento de gestos con acelerómetro y clasificación por reglas",
+    desc:"Capturar movimientos del brazo con un MPU6050, extraer características estadísticas y clasificar gestos mediante un algoritmo de reglas en Python. La salida activa acciones en el ESP32.",
+    chips:["ESP32 (disponible)","MPU6050 ~$12.000","LED RGB","Cable USB"], costo:"~$260.000 COP",
+    semanas:["Leer acelerómetro por I2C. Enviar datos por serial a Python. Graficar ejes X, Y, Z.","Recolectar dataset: 3 gestos × 20 muestras. Calcular media y varianza. Etiquetar en CSV.","Construir clasificador por umbrales. Evaluar precisión. Enviar etiqueta al ESP32.","ESP32 activa LED/buzzer según gesto. Medir tasa de acierto. Demo en tiempo real."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + MPU6050 reconociendo gestos y activando salidas en tiempo real"},{l:"Pipeline",v:"Diagrama documentado: sensor → serial → Python → clasificador → acción"},{l:"Métricas",v:"Matriz de confusión y porcentaje de acierto por gesto"}] },
+
+  { c:"informatica", titulo:"Osciloscopio web de señales físicas en tiempo real",
+    desc:"Capturar señales analógicas con el ESP32 y visualizarlas en una página web como un osciloscopio: señal desplazándose, con controles de escala y pausa.",
+    chips:["ESP32 (disponible)","Micrófono analógico ~$5.000 o LDR ~$1.500","Protoboard"], costo:"~$160.000 COP",
+    semanas:["ESP32 lee señal analógica y envía por serial o WiFi. Verificar tasa de muestreo.","Construir servidor Python (Flask) que recibe datos y los expone como API.","Crear página HTML con Chart.js: señal desplazándose, botón pausa, escala ajustable.","Integrar todo. Probar con distintas señales. Documentar arquitectura. Demo."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 + sensor enviando señal en tiempo real a página web"},{l:"Arquitectura",v:"Diagrama cliente-servidor documentado con flujo de datos"},{l:"Comparativa",v:"Señales de distintas fuentes: frecuencia, amplitud y ruido observado"}] },
+
+  { c:"informatica", titulo:"Sistema de autenticación por patrón físico (knock code)",
+    desc:"Sistema de desbloqueo que reconoce una secuencia de golpes como contraseña física. El ESP32 captura los intervalos de tiempo entre golpes y los compara con el patrón registrado.",
+    chips:["ESP32 (disponible)","Sensor piezoeléctrico ~$4.000 o botón","LED RGB","Buzzer"], costo:"~$150.000 COP",
+    semanas:["Capturar señal de golpes. Extraer timestamps. Verificar detección estable.","Calcular intervalos entre golpes. Diseñar algoritmo de comparación con tolerancia.","Implementar flujo: registrar patrón → desbloqueo → éxito/fallo con LED y buzzer.","Probar con distintos usuarios. Medir tasa de falsos positivos/negativos. Demo."],
+    entregables:[{l:"Prototipo físico",v:"Registro de patrón y desbloqueo funcionando en vivo"},{l:"Datos",v:"Tabla de tasa de éxito/fallo por patrón y por usuario con distintas tolerancias"},{l:"Análisis",v:"Evaluación de seguridad y propuesta de mejoras al algoritmo"}] },
+
+  { c:"industrial", titulo:"Sistema de monitoreo de condiciones en un proceso simulado",
+    desc:"Simular una línea de producción (temperatura + vibración) y monitorear si las condiciones están dentro de especificación. El sistema genera alertas, registra eventos y calcula OEE simplificado.",
+    chips:["ESP32 (disponible)","DHT22","MPU6050 ~$12.000","LED RGB + buzzer ~$5.000"], costo:"~$300.000 COP",
+    semanas:["Definir proceso simulado. Montar DHT22 + MPU6050. Leer ambas variables.","Establecer rangos normales. Implementar lógica de alerta. Enviar registros a Sheets.","Simular fallos. Calcular tiempo en fallo vs tiempo productivo.","Calcular OEE simplificado. Proponer mejora. Demo: inducir fallo en vivo."],
+    entregables:[{l:"Prototipo físico",v:"ESP32 monitoreando proceso con alerta visual/sonora en tiempo real"},{l:"Dashboard",v:"Google Sheets con histórico de eventos y disponibilidad calculada"},{l:"Informe",v:"OEE simplificado y propuesta de mejora documentada"}] },
+
+  { c:"industrial", titulo:"Control de inventario con sensor de peso y registro automático",
+    desc:"Monitorear el nivel de un insumo mediante una celda de carga. Cuando el peso baja del umbral, el sistema genera alerta y registra el evento con timestamp en Google Sheets.",
+    chips:["ESP32 (disponible)","Celda de carga 1kg ~$8.000","Módulo HX711 ~$7.000","LED + buzzer"], costo:"~$220.000 COP",
+    semanas:["Montar celda de carga + HX711. Calibrar con pesas conocidas.","Definir umbral de reorden. Implementar alerta LED + buzzer al bajar del mínimo.","Registrar eventos en Sheets: timestamp, peso, tipo de insumo.","Simular ciclo de consumo/reposición. Calcular punto de reorden óptimo. Demo."],
+    entregables:[{l:"Prototipo físico",v:"Sistema de alerta de inventario con celda de carga funcionando en vivo"},{l:"Dashboard",v:"Historial de eventos de bajo inventario y tiempos de reposición"},{l:"Informe",v:"Cálculo del punto de reorden óptimo basado en datos recolectados"}] },
+
+  { c:"industrial", titulo:"Estación de control de calidad: clasificación por peso",
+    desc:"Simular una estación de control de calidad que mide el peso de piezas y las clasifica como conformes o no conformes. Los resultados se registran y se calcula el porcentaje de defectos y Cp simplificado.",
+    chips:["ESP32 (disponible)","Celda de carga 1kg ~$8.000","HX711 ~$7.000","LED bicolor + buzzer"], costo:"~$240.000 COP",
+    semanas:["Montar y calibrar celda de carga. Definir especificación: peso nominal y tolerancia.","Implementar clasificación: conforme → LED verde, no conforme → LED rojo + buzzer.","Registrar cada medición en Sheets: peso, clasificación, timestamp. Probar con 30+ piezas.","Calcular % defectos y Cp simplificado. Graficar distribución de pesos. Demo."],
+    entregables:[{l:"Prototipo físico",v:"Estación clasificando piezas en tiempo real durante la feria"},{l:"Dashboard",v:"Registro de todas las mediciones, clasificaciones y timestamps"},{l:"Análisis",v:"Porcentaje de defectos, distribución de pesos y Cp simplificado"}] },
+];
+
+const labels = { ambiental:"Ing. Ambiental", biomedica:"Ing. Biomédica", informatica:"Ing. Informática", industrial:"Ing. Industrial" };
+const dots = { ambiental:"var(--green)", biomedica:"var(--red)", informatica:"var(--blue)", industrial:"var(--amber)" };
+
+function buildGrid() {
+  const grid = document.getElementById('grid');
+  proyectos.forEach((p, i) => {
+    grid.innerHTML += `
+    <div class="card" data-c="${p.c}" onclick="openModal(${i})">
+      <div class="card-top">
+        <span class="badge">${labels[p.c]}</span>
+        <h2>${p.titulo}</h2>
+        <p>${p.desc}</p>
+      </div>
+      <div class="card-footer">
+        <span class="cost">${p.costo}</span>
+        <button class="expand-btn">Ver detalle →</button>
+      </div>
+    </div>`;
+  });
+}
+
+function filter(f) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+  document.querySelector(`[data-f="${f}"]`).classList.add('on');
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('hidden', f !== 'todos' && c.dataset.c !== f);
+  });
+}
+
+function openModal(i) {
+  const p = proyectos[i];
+  document.getElementById('m-title').textContent = p.titulo;
+  const dot = dots[p.c];
+  document.getElementById('m-body').innerHTML = `
+    <div class="msec"><div class="msec-title">Descripción</div><p style="font-size:.87rem;color:var(--muted);line-height:1.7">${p.desc}</p></div>
+    <div class="msec"><div class="msec-title">Materiales · ${p.costo}</div><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></div>
+    <div class="msec"><div class="msec-title">Cronograma — 4 semanas</div>
+      <div class="weeks">${p.semanas.map((s,j)=>`<div class="wk"><div class="wk-label">Semana ${j+1}</div><ul>${s.split('.').filter(x=>x.trim()).map(x=>`<li>${x.trim()}</li>`).join('')}</ul></div>`).join('')}</div>
+    </div>
+    <div class="msec"><div class="msec-title">Entregables para la feria</div>
+      ${p.entregables.map(e=>`<div class="dlv"><div class="dot" style="background:${dot}"></div><div class="dlv-text"><strong>${e.l}:</strong> ${e.v}</div></div>`).join('')}
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay') || e.currentTarget.classList.contains('close-btn')) {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal({target:document.getElementById('overlay')}); });
+buildGrid();
+</script>
+</body>
+</html>
